@@ -1,0 +1,23 @@
+services:
+  devcontainer:
+    image: mcr.microsoft.com/devcontainers/go:2-1.24-bookworm
+    ports:
+      - 5000:5000
+    volumes:
+      - ..:/workspaces/jellysearch-go:cached
+      - /mnt/d/Downloads/Detective.Conan/data:/config
+    environment:
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY}
+    command: sleep infinity
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.24.0
+    ports:
+      - 7700:7700
+    environment:
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY}
+    volumes:
+      - meili_data:/meili_data
+
+volumes:
+  meili_data:
