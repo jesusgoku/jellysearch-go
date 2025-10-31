@@ -1,0 +1,44 @@
+name: Build Multi-Arch Go Binaries
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  runs-on: ubuntu-latest
+  strategy:
+    matrix:
+      goos: [linux, darwin]
+      goarch: [amd64, arm64]
+      exclude:
+        - good: windows
+          goarch: arm64
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.9'
+
+      - name: Build for ${{ matrix.goos }}/${{ matrix.goarch }}
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 0
+        run: go build -a -installsuffix cgo -o jellysearch-${{ github.event.release.tag_name }}-${{ matrix.goos }}-${{ matrix.goarch }} .
+
+      # - name: Upload Artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: jellysearch-binaries-${{ matrix.goos }}-${{ matrix.goarch }}
+      #     path: jellysearch-${{ matrix.goos }}-${{ matrix.goarch }}
+
+      - name: Upload Release Asset
+        uses: softprops/action-gh-release@v1
+        if: success()
+        with:
+          files: jellysearch-${{ github.event.release.tag_name }}-${{ matrix.goos }}-${{ matrix.goarch }}
+          token: ${{ secrets.GITHUB_TOKEN }}
